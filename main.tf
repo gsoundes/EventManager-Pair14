@@ -25,3 +25,11 @@ output "backend_service_name" {
 output "backend_service_port" {
   value = module.backend.backend_service_port
 }
+
+module "frontend" {
+  source = "./modules/frontend"
+
+  frontend_image = "douaa3/eventmanager-frontend:latest"
+  replicas       = 2
+  api_base_url   = "http://10.117.45.141:8000"
+}
