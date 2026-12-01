@@ -4,10 +4,9 @@ import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-DATABASE_URL = "sqlite:////app/data/events.db"
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    "sqlite:///./events.db"
+    "sqlite:////app/data/events.db"
 )
 
 engine = create_engine(
