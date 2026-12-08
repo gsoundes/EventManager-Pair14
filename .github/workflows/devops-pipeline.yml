@@ -76,3 +76,4 @@ jobs:
           terraform plan -target=module.frontend -out=frontend.tfplan
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           terraform apply -auto-approve frontend.tfplan
+
