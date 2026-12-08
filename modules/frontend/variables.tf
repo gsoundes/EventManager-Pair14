@@ -1,4 +1,4 @@
-﻿variable "replicas" {
+variable "replicas" {
   description = "Number of frontend replicas"
   type        = number
   default     = 2
