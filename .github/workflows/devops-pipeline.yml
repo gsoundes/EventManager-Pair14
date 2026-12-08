@@ -41,7 +41,7 @@ jobs:
       - uses: hashicorp/setup-terraform@v3
 
       - name: Import and Deploy Backend
-        shell: pwsh
+        shell: powershell
         run: |
           Remove-Item terraform.tfstate -Force -ErrorAction SilentlyContinue
           terraform init
@@ -65,7 +65,7 @@ jobs:
       - uses: hashicorp/setup-terraform@v3
 
       - name: Import and Deploy Frontend
-        shell: pwsh
+        shell: powershell
         run: |
           Remove-Item terraform.tfstate -Force -ErrorAction SilentlyContinue
           terraform init
@@ -76,3 +76,4 @@ jobs:
           terraform plan -target=module.frontend -out=frontend.tfplan
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           terraform apply -auto-approve frontend.tfplan
+
