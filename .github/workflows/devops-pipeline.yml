@@ -11,14 +11,11 @@ permissions:
 
 jobs:
   lint-and-sec:
-    name: Lint and Security
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@v3
 
       - name: Terraform Format
         run: terraform fmt -check -recursive
@@ -29,41 +26,53 @@ jobs:
       - name: Terraform Validate
         run: terraform validate
 
-      - name: tfsec
+      - name: Security Scan
         uses: aquasecurity/tfsec-action@v1.0.3
         with:
           soft_fail: false
 
   deploy-backend:
-    name: Deploy Backend
     needs: lint-and-sec
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: [self-hosted, backend-server]
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@v3
 
-      - name: Deploy Backend
+      - name: Import and Deploy Backend
+        shell: pwsh
         run: |
+          Remove-Item terraform.tfstate -Force -ErrorAction SilentlyContinue
           terraform init
-          terraform apply -auto-approve -target=module.backend
+          terraform import module.backend.kubernetes_persistent_volume_claim.backend_storage default/sqlite-pvc
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          terraform import module.backend.kubernetes_deployment.backend default/backend-deployment
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          terraform import module.backend.kubernetes_service.backend default/backend-service
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          terraform plan -target=module.backend -out=backend.tfplan
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          terraform apply -auto-approve backend.tfplan
 
   deploy-frontend:
-    name: Deploy Frontend
     needs: [lint-and-sec, deploy-backend]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: [self-hosted, frontend-server]
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@v3
 
-      - name: Deploy Frontend
+      - name: Import and Deploy Frontend
+        shell: pwsh
         run: |
+          Remove-Item terraform.tfstate -Force -ErrorAction SilentlyContinue
           terraform init
-          terraform apply -auto-approve -target=module.frontend
+          terraform import module.frontend.kubernetes_deployment_v1.frontend default/frontend-deployment
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          terraform import module.frontend.kubernetes_service_v1.frontend default/frontend-service
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          terraform plan -target=module.frontend -out=frontend.tfplan
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          terraform apply -auto-approve frontend.tfplan
