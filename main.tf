@@ -31,5 +31,5 @@ module "frontend" {
 
   frontend_image = "douaa3/eventmanager-frontend:latest"
   replicas       = 2
-  api_base_url   = "http://10.117.45.141:8000"
+  api_base_url   = "http://10.130.105.141:8000"
 }
