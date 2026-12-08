@@ -77,4 +77,3 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           terraform apply -auto-approve frontend.tfplan
 
-
